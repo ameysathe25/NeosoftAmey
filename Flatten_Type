@@ -1,0 +1,57 @@
+def flatten_typed(nested):
+    # Dictionary to hold different types
+    result = {
+        "integers": [],
+        "floats": [],
+        "strings": [],
+        "booleans": []a
+    }
+    
+    def flatten(item):
+        if isinstance(item, list):
+            for sub_item in item:
+                flatten(sub_item)
+        else:
+            # Check bool FIRST (before int)
+            if isinstance(item, bool):
+                if item not in result["booleans"]:
+                    result["booleans"].append(item)
+            elif isinstance(item, int):
+                if item not in result["integers"]:
+                    result["integers"].append(item)
+            elif isinstance(item, float):
+                if item not in result["floats"]:
+                    result["floats"].append(item)
+            elif isinstance(item, str):
+                if item not in result["strings"]:
+                    result["strings"].append(item)
+            else:
+                # Unsupported type
+                raise TypeError(f"Unsupported type: {type(item).__name__}")
+    
+    # Start flattening
+    flatten(nested)
+    
+    # Sort all lists
+    result["integers"].sort()
+    result["floats"].sort()
+    result["strings"].sort()
+    result["booleans"].sort()
+    
+    # Remove empty lists from result
+    return {k: v for k, v in result.items() if v}
+
+
+# ==================== Test Examples ====================
+
+# Test 1
+print(flatten_typed([1, [2, [3, 2]], 1, [4]]))
+# Output: {'integers': [1, 2, 3, 4]}
+
+# Test 2
+print(flatten_typed([3, ["apple", 1.5], ["apple", [2, 1.5, "banana"]]]))
+# Output: {'integers': [2, 3], 'floats': [1.5], 'strings': ['apple', 'banana']}
+
+# Test 3 - Bool vs Int
+print(flatten_typed([True, 1, False, [True, 0, [2, False]]]))
+# Output: {'integers': [0, 1, 2], 'booleans': [False, True]}
